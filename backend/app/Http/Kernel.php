@@ -36,6 +36,7 @@ class Kernel extends HttpKernel
             // Token-based API - no CSRF needed
             \Illuminate\Routing\Middleware\ThrottleRequests::class.':api',
             \Illuminate\Routing\Middleware\SubstituteBindings::class,
+            \App\Http\Middleware\LogPeticionesLentas::class,
         ],
     ];
 

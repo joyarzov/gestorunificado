@@ -23,6 +23,7 @@ import {
   Select,
   MenuItem,
   Tooltip,
+  Alert,
 } from '@mui/material'
 import {
   Add as AddIcon,
@@ -31,6 +32,7 @@ import {
   FilterList as FilterIcon,
   Clear as ClearIcon,
   FileDownload as DownloadIcon,
+  Refresh as RefreshIcon,
 } from '@mui/icons-material'
 import { correspondenciaAPI } from '../../api/correspondencia'
 import { Correspondencia } from '../../types'
@@ -47,6 +49,7 @@ const CorrespondenciaList = () => {
   const { isAdmin, isOficial } = useAuth()
   const [correspondencias, setCorrespondencias] = useState<Correspondencia[]>([])
   const [loading, setLoading] = useState(true)
+  const [error, setError] = useState('')
   const [page, setPage] = useState(0)
   const [rowsPerPage, setRowsPerPage] = useState(10)
   const [total, setTotal] = useState(0)
@@ -65,6 +68,7 @@ const CorrespondenciaList = () => {
 
   const loadCorrespondencias = async () => {
     setLoading(true)
+    setError('')
     try {
       const response = await correspondenciaAPI.listar({
         page: page + 1,
@@ -76,8 +80,16 @@ const CorrespondenciaList = () => {
       })
       setCorrespondencias(response.data.data)
       setTotal(response.data.total)
-    } catch (error) {
-      console.error('Error cargando correspondencias:', error)
+    } catch (err: any) {
+      // Antes el error se tragaba y quedaba la tabla con el mensaje de
+      // "No hay correspondencias registradas" — la usuaria de Partes creía
+      // que se habían perdido los registros cuando en realidad la petición
+      // había fallado. Mostrar el error real y un botón para reintentar.
+      console.error('Error cargando correspondencias:', err)
+      const detalle = err?.response?.status === 429
+        ? 'Demasiadas solicitudes en poco tiempo. Espera unos segundos e inténtalo de nuevo.'
+        : err?.response?.data?.message || 'No se pudo cargar la lista de correspondencias.'
+      setError(detalle)
     } finally {
       setLoading(false)
     }
@@ -236,6 +248,20 @@ const CorrespondenciaList = () => {
         </Box>
       </Card>
 
+      {error && !loading && (
+        <Alert
+          severity="error"
+          sx={{ mb: 3 }}
+          action={
+            <Button color="inherit" size="small" startIcon={<RefreshIcon />} onClick={handleBuscar}>
+              Reintentar
+            </Button>
+          }
+        >
+          {error}
+        </Alert>
+      )}
+
       <Card>
         <TableContainer>
           <Table sx={{ minWidth: 750 }}>
@@ -260,7 +286,11 @@ const CorrespondenciaList = () => {
                 <TableRow>
                   <TableCell colSpan={6} align="center" sx={{ py: 4 }}>
                     <Typography color="text.secondary">
-                      {hayFiltrosActivos ? 'No se encontraron correspondencias con los filtros aplicados' : 'No hay correspondencias registradas'}
+                      {error
+                        ? 'La lista no se pudo cargar.'
+                        : hayFiltrosActivos
+                          ? 'No se encontraron correspondencias con los filtros aplicados'
+                          : 'No hay correspondencias registradas'}
                     </Typography>
                   </TableCell>
                 </TableRow>

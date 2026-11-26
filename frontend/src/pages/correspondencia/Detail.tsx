@@ -343,12 +343,25 @@ const CorrespondenciaDetail = () => {
 
   const loadCorrespondencia = async (correspondenciaId: number) => {
     setLoading(true)
+    setError('')
     try {
       const response = await correspondenciaAPI.obtener(correspondenciaId)
       setCorrespondencia(response.data)
-    } catch (err) {
-      setError('Error al cargar la correspondencia')
+    } catch (err: any) {
+      // Mensaje accionable, no genérico: la causa más común es una petición
+      // que falló o una sesión vencida a mitad de la navegación (el 401 ya
+      // redirige al login desde el interceptor de axios).
       console.error(err)
+      const status = err?.response?.status
+      if (status === 403) {
+        setError('No tienes acceso a esta correspondencia.')
+      } else if (status === 404) {
+        setError('Correspondencia no encontrada.')
+      } else if (status === 429) {
+        setError('Demasiadas solicitudes en poco tiempo. Espera unos segundos y reintenta.')
+      } else {
+        setError('No se pudo cargar la correspondencia. Revisa tu conexión y reintenta.')
+      }
     } finally {
       setLoading(false)
     }
@@ -709,7 +722,18 @@ const CorrespondenciaDetail = () => {
         <Button startIcon={<BackIcon />} onClick={() => navigate(-1)} sx={{ mb: 2 }}>
           Volver
         </Button>
-        <Alert severity="error">{error || 'Correspondencia no encontrada'}</Alert>
+        <Alert
+          severity="error"
+          action={
+            id ? (
+              <Button color="inherit" size="small" onClick={() => loadCorrespondencia(parseInt(id))}>
+                Reintentar
+              </Button>
+            ) : undefined
+          }
+        >
+          {error || 'Correspondencia no encontrada'}
+        </Alert>
       </Box>
     )
   }

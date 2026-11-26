@@ -125,8 +125,10 @@ class ReservaController extends Controller
         }
 
         // ¿Se movió (cambió inicio o fin)? Si es así, hay que avisar el nuevo horario.
-        $cambioHorario = $reserva->inicio->neq(Carbon::parse($data['inicio']))
-            || $reserva->fin->neq(Carbon::parse($data['fin']));
+        // (Carbon no tiene neq(): era un método de query builder filtrado hacia
+        // acá y reventaba con 500 en cada edición de reserva en producción.)
+        $cambioHorario = !$reserva->inicio->equalTo(Carbon::parse($data['inicio']))
+            || !$reserva->fin->equalTo(Carbon::parse($data['fin']));
 
         $reserva->update([
             'titulo' => $data['titulo'],

@@ -45,6 +45,11 @@ services:
       - DB_DATABASE=correspondencia_unificada
       - DB_USERNAME=unificada_user
       - DB_PASSWORD=unificada_password
+      # El servidor embebido de PHP (artisan serve) atiende UNA petición por
+      # worker: con el valor por defecto (1), cualquier descarga de PDF o firma
+      # lenta bloqueaba a todos los usuarios del municipio ("a veces no cargan
+      # las correspondencias"). 8 workers dejan pasar el uso concurrente normal.
+      - PHP_CLI_SERVER_WORKERS=8
     depends_on:
       mysql:
         condition: service_healthy
