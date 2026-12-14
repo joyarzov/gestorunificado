@@ -17,14 +17,8 @@ import {
   Verified as SelloIcon,
   Description as PlantillaIcon,
   Category as TipoDocIcon,
-  Hub as NodoIcon,
 } from '@mui/icons-material'
 import { adminAPI, AdminDashboardStats } from '../../api/common'
-
-// URL del dashboard del Nodo de Interoperabilidad (PISEE).
-// Nodo de Desarrollo instalado en el CT 124 (red municipal). Solo accesible desde la red interna / VPN.
-// Al tramitar el nodo de producción, actualizar esta IP.
-const NODO_PISEE_URL = 'http://192.168.0.124:8084/index.html'
 
 // Tarjeta compacta de métrica.
 const StatCard = ({
@@ -71,7 +65,6 @@ const Administracion = () => {
     color: string
     ruta: string
     disabled?: boolean
-    urlExterna?: string
   }[] = [
     {
       titulo: 'Usuarios',
@@ -121,14 +114,6 @@ const Administracion = () => {
       icono: <TipoDocIcon sx={{ fontSize: 48 }} />,
       color: '#28A9E3',
       ruta: '/tipos-documentales',
-    },
-    {
-      titulo: 'Interoperabilidad (PISEE)',
-      descripcion: 'Nodo de interoperabilidad del Estado — consulta de servicios. Se abre en otra pestaña (solo red municipal)',
-      icono: <NodoIcon sx={{ fontSize: 48 }} />,
-      color: '#005a96',
-      ruta: '',
-      urlExterna: NODO_PISEE_URL,
     },
   ]
 
@@ -188,14 +173,7 @@ const Administracion = () => {
               }}
             >
               <CardActionArea
-                onClick={() => {
-                  if (modulo.disabled) return
-                  if (modulo.urlExterna) {
-                    window.open(modulo.urlExterna, '_blank', 'noopener,noreferrer')
-                  } else {
-                    navigate(modulo.ruta)
-                  }
-                }}
+                onClick={() => !modulo.disabled && navigate(modulo.ruta)}
                 disabled={modulo.disabled}
                 sx={{ height: '100%' }}
               >

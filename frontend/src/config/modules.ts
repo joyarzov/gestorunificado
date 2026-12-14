@@ -23,6 +23,7 @@ import {
   MenuBook as LibroIcon,
   Outbox as SalidaIcon,
   SmartToy as FuncionarioIaIcon,
+  Hub as NodoPiseeIcon,
   Category as TipoDocIcon,
   CalendarMonth as ReservasIcon,
   EventAvailable as SolicitudesIcon,
@@ -151,6 +152,8 @@ export interface ExternalAppDefinition {
   color: string
   icono: ComponentType<SvgIconProps>
   url: string
+  /** Si es true, la tarjeta solo se muestra a administradores. */
+  soloAdmin?: boolean
 }
 
 export const EXTERNAL_APPS: ExternalAppDefinition[] = [
@@ -161,6 +164,16 @@ export const EXTERNAL_APPS: ExternalAppDefinition[] = [
     color: '#7C4DFF',
     icono: FuncionarioIaIcon,
     url: 'http://192.168.0.121:3000/',
+  },
+  {
+    id: 'nodo_pisee',
+    nombre: 'Interoperabilidad (PISEE)',
+    descripcion: 'Nodo de interoperabilidad del Estado — consulta de servicios (red municipal)',
+    color: '#005a96',
+    icono: NodoPiseeIcon,
+    // Nodo de Desarrollo en el CT 124. Actualizar al tramitar el nodo de producción.
+    url: 'http://192.168.0.124:8084/index.html',
+    soloAdmin: true,
   },
 ]
 

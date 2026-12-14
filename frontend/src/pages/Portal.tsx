@@ -300,7 +300,7 @@ const Portal = () => {
           })}
 
           {/* Accesos directos a plataformas externas (se abren en otra pestaña) */}
-          {EXTERNAL_APPS.map((app) => {
+          {EXTERNAL_APPS.filter((app) => !app.soloAdmin || isAdmin()).map((app) => {
             const Icon = app.icono
             return (
               <Grid item xs={12} sm={6} md={3} key={app.id}>
